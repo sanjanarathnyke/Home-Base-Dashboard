@@ -393,11 +393,3 @@ Key requirements:
 ## License
 
 MIT License - feel free to use this for personal or commercial projects.
-
-## Support
-
-For issues, questions, or feature requests, please create an issue or contact the development team.
-
----
-
-**Made with ❤️ for DevOps and system administrators**
