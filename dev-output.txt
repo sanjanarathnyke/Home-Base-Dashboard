@@ -1,0 +1,12 @@
+
+> my-project@0.1.0 dev
+> next dev --webpack
+
+▲ Next.js 16.2.6 (webpack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.8.199:3000
+✓ Ready in 4.4s
+
+○ Compiling /dashboard ...
+ GET /dashboard 200 in 11.2s (next.js: 10.8s, application-code: 353ms)
+[?25h
