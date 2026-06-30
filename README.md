@@ -79,8 +79,8 @@ A modern, responsive frontend dashboard for monitoring and controlling Linux ser
 
 ### Prerequisites
 
-- Node.js 18+ (with npm or pnpm)
-- A running Linux server API (see Backend Integration)
+- Node.js 18+ (with npm)
+- PM2 (for running in the background)
 
 ### Installation
 
@@ -89,37 +89,45 @@ A modern, responsive frontend dashboard for monitoring and controlling Linux ser
    cd server-monitoring-dashboard
    ```
 
-2. **Install dependencies**
+2. **Install frontend dependencies & build**
    ```bash
-   pnpm install
-   # or
    npm install
-   # or
-   yarn install
+   npm run build
    ```
 
-3. **Configure API endpoint**
+3. **Install backend dependencies**
    ```bash
-   cp .env.example .env.local
+   cd server-api
+   npm install
+   cd ..
    ```
 
-   Edit `.env.local`:
-   ```env
-   NEXT_PUBLIC_API_URL=http://localhost:5000
-   ```
+### Running the Application
 
-   Update `http://localhost:5000` with your server's API endpoint.
+**Option 1: Production (Recommended)**
+Start both the frontend and backend using PM2:
+```bash
+pm2 start ecosystem.config.js
+pm2 save
+```
+The dashboard will be available at port `3000` and the backend at port `5001`.
 
-4. **Start development server**
-   ```bash
-   pnpm dev
-   ```
+**Option 2: Development / Manual Start**
+Run the frontend and backend manually in separate terminals:
+```bash
+# Terminal 1 - Frontend
+npm run start
 
-   Open [http://localhost:3000](http://localhost:3000) in your browser.
+# Terminal 2 - Backend
+cd server-api
+npm start
+```
 
 ## Pages Overview
 
 ### 📊 Dashboard
+![Dashboard Overview](/public/dashboard-image.png)
+
 Main monitoring page showing:
 - Real-time system metrics (CPU, memory, disk, uptime)
 - Load average (1, 5, 15 minutes)
@@ -127,6 +135,8 @@ Main monitoring page showing:
 - Auto-refresh indicator
 
 ### 🔧 Services
+![Services Overview](/public/service-image.png)
+
 Service management interface:
 - List of monitored services (SSH, Nginx, Samba, etc.)
 - Current service status (running/stopped)
@@ -223,15 +233,11 @@ Fetch system logs.
 
 ## Environment Variables
 
-Create a `.env.local` file:
+By default, the frontend expects the backend API to be running on port `5001`. You can configure this in a `.env.local` file in the project root:
 
 ```env
-# Server API Base URL
-NEXT_PUBLIC_API_URL=http://localhost:5000
-
-# Examples:
-# NEXT_PUBLIC_API_URL=https://api.yourdomain.com
-# NEXT_PUBLIC_API_URL=http://192.168.1.100:5000
+# Server API Base URL (defaults to port 5001)
+NEXT_PUBLIC_API_URL=http://localhost:5001
 ```
 
 ## Customization
