@@ -2,8 +2,13 @@ import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Bitcount_Single, Geist_Mono } from 'next/font/google'
 import './globals.css'
+import { ServiceWorkerRegistrar } from '@/components/service-worker-registrar'
 
-const bitcountSingle = Bitcount_Single({ variable: '--font-bitcount-single', subsets: ['latin'] })
+const bitcountSingle = Bitcount_Single({ 
+  variable: '--font-bitcount-single', 
+  subsets: ['latin'],
+  adjustFontFallback: false 
+})
 const geistMono = Geist_Mono({
   variable: '--font-geist-mono',
   subsets: ['latin'],
@@ -47,6 +52,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${bitcountSingle.variable} ${geistMono.variable} dark bg-background`}>
       <body className="font-sans antialiased text-foreground">
+        <ServiceWorkerRegistrar />
         <div className="flex h-screen bg-background">
           <div className="flex-1 flex flex-col">
             {children}

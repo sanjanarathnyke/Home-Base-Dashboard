@@ -1,7 +1,12 @@
 // API client for server monitoring dashboard
 // Update this with your actual server API endpoint
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+const getApiBaseUrl = () => {
+  if (typeof window !== 'undefined') {
+    return `${window.location.protocol}//${window.location.hostname}:5001`;
+  }
+  return process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001';
+};
 
 export interface SystemStatus {
   cpu: {
@@ -39,7 +44,7 @@ export interface LogEntry {
 class APIClient {
   private baseUrl: string;
 
-  constructor(baseUrl: string = API_BASE_URL) {
+  constructor(baseUrl: string = getApiBaseUrl()) {
     this.baseUrl = baseUrl;
   }
 

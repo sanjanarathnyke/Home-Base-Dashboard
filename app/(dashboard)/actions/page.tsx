@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { apiClient } from '@/lib/api';
+import { useConnectionGuard } from '@/lib/use-connection-guard';
+import { ConnectionError } from '@/components/connection-error';
 import { AlertCircle, Loader2, CheckCircle2, Zap, Download, RotateCcw } from 'lucide-react';
 
 interface ActionItem {
@@ -40,6 +42,8 @@ const actions: ActionItem[] = [
 ];
 
 export default function ActionsPage() {
+  const { isServerDown, retry } = useConnectionGuard(5000);
+
   const [executingAction, setExecutingAction] = useState<string | null>(null);
   const [result, setResult] = useState<{ action: string; success: boolean; message: string } | null>(null);
 
@@ -68,6 +72,16 @@ export default function ActionsPage() {
       setExecutingAction(null);
     }
   };
+
+  if (isServerDown) {
+    return (
+      <ConnectionError
+        title="Connection Disrupted"
+        message="Please check your network connection or try again later."
+        onRetry={retry}
+      />
+    );
+  }
 
   return (
     <div className="space-y-8">

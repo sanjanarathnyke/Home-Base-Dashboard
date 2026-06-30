@@ -2,8 +2,10 @@
 
 import useSWR from 'swr';
 import { apiClient, Service } from '@/lib/api';
+import { useConnectionGuard } from '@/lib/use-connection-guard';
+import { ConnectionError } from '@/components/connection-error';
 import { StatusBadge } from '@/components/status-badge';
-import { AlertCircle, RotateCw, Loader2 } from 'lucide-react';
+import { RotateCw, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 
 const fetcher = async () => {
@@ -11,8 +13,11 @@ const fetcher = async () => {
 };
 
 export default function ServicesPage() {
-  const { data: services, error, isLoading, mutate } = useSWR('/api/services', fetcher, {
-    refreshInterval: 5000,
+  const { isServerDown, retry } = useConnectionGuard(5000);
+
+  const { data: services, isLoading, mutate } = useSWR('/api/services', fetcher, {
+    refreshInterval: isServerDown ? 0 : 5000,
+    shouldRetryOnError: false,
   });
 
   const [restartingService, setRestartingService] = useState<string | null>(null);
@@ -34,6 +39,16 @@ export default function ServicesPage() {
     }
   };
 
+  if (isServerDown) {
+    return (
+      <ConnectionError
+        title="Connection Disrupted"
+        message="Please check your network connection or try again later."
+        onRetry={retry}
+      />
+    );
+  }
+
   return (
     <div className="space-y-8">
       <div>
@@ -45,18 +60,6 @@ export default function ServicesPage() {
         <div className="bg-green-500/10 border border-green-500/30 rounded-lg p-4 flex items-start gap-3">
           <div className="w-2 h-2 rounded-full bg-green-500 mt-1.5 flex-shrink-0" />
           <p className="text-sm text-green-400">{successMessage}</p>
-        </div>
-      )}
-
-      {error && (
-        <div className="bg-destructive/10 border border-destructive/30 rounded-lg p-4 flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 text-destructive flex-shrink-0 mt-0.5" />
-          <div>
-            <p className="font-semibold text-destructive">Error Loading Services</p>
-            <p className="text-sm text-muted-foreground mt-1">
-              Unable to load services. Check your server connection.
-            </p>
-          </div>
         </div>
       )}
 

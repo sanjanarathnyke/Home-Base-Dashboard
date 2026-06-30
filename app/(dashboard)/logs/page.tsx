@@ -2,7 +2,9 @@
 
 import useSWR from 'swr';
 import { apiClient, LogEntry } from '@/lib/api';
-import { AlertCircle, RefreshCw, Loader2 } from 'lucide-react';
+import { useConnectionGuard } from '@/lib/use-connection-guard';
+import { ConnectionError } from '@/components/connection-error';
+import { RefreshCw, Loader2 } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 
 const fetcher = async (url: string) => {
@@ -11,16 +13,19 @@ const fetcher = async (url: string) => {
 };
 
 export default function LogsPage() {
+  const { isServerDown, retry } = useConnectionGuard(5000);
+
   const [logType, setLogType] = useState('system');
   const [autoRefresh, setAutoRefresh] = useState(true);
   const logsEndRef = useRef<HTMLDivElement>(null);
 
-  const { data: logs, error, isLoading, mutate } = useSWR(
+  const { data: logs, isLoading, mutate } = useSWR(
     `/api/logs?type=${logType}`,
     fetcher,
     {
-      refreshInterval: autoRefresh ? 3000 : 0,
+      refreshInterval: isServerDown ? 0 : (autoRefresh ? 3000 : 0),
       dedupingInterval: 1000,
+      shouldRetryOnError: false,
     }
   );
 
@@ -29,6 +34,16 @@ export default function LogsPage() {
       logsEndRef.current.scrollIntoView({ behavior: 'smooth' });
     }
   }, [logs]);
+
+  if (isServerDown) {
+    return (
+      <ConnectionError
+        title="Connection Disrupted"
+        message="Please check your network connection or try again later."
+        onRetry={retry}
+      />
+    );
+  }
 
   return (
     <div className="space-y-8">
@@ -79,18 +94,6 @@ export default function LogsPage() {
           </button>
         </div>
       </div>
-
-      {error && (
-        <div className="bg-destructive/10 border border-destructive/30 rounded-lg p-4 flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 text-destructive flex-shrink-0 mt-0.5" />
-          <div>
-            <p className="font-semibold text-destructive">Error Loading Logs</p>
-            <p className="text-sm text-muted-foreground mt-1">
-              Unable to fetch logs. Check your server connection.
-            </p>
-          </div>
-        </div>
-      )}
 
       <div className="bg-card border border-border rounded-lg overflow-hidden flex flex-col h-[600px]">
         <div className="bg-muted px-4 py-3 border-b border-border flex items-center justify-between">

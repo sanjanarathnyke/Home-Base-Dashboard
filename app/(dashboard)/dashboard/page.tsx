@@ -2,25 +2,23 @@
 
 import useSWR from 'swr';
 import { apiClient, SystemStatus } from '@/lib/api';
+import { useConnectionGuard } from '@/lib/use-connection-guard';
 import { MetricCard } from '@/components/metric-card';
 import { ProgressBar } from '@/components/progress-bar';
-import {
-  Cpu,
-  HardDrive,
-  Zap,
-  Clock,
-  Activity,
-  AlertCircle,
-} from 'lucide-react';
+import { ConnectionError } from '@/components/connection-error';
+import { Cpu, HardDrive, Zap, Clock, Activity } from 'lucide-react';
 
 const fetcher = async () => {
   return apiClient.getStatus();
 };
 
 export default function DashboardPage() {
-  const { data, error, isLoading } = useSWR('/api/status', fetcher, {
-    refreshInterval: 5000,
+  const { isServerDown, retry } = useConnectionGuard(5000);
+
+  const { data, isLoading } = useSWR('/api/status', fetcher, {
+    refreshInterval: isServerDown ? 0 : 5000,
     dedupingInterval: 2000,
+    shouldRetryOnError: false,
   });
 
   const status = data as SystemStatus | undefined;
@@ -38,24 +36,22 @@ export default function DashboardPage() {
     return `${usedGB} / ${totalGB} GB`;
   };
 
+  if (isServerDown) {
+    return (
+      <ConnectionError
+        title="Connection Disrupted"
+        message="Please check your network connection or try again later."
+        onRetry={retry}
+      />
+    );
+  }
+
   return (
     <div className="space-y-8">
       <div>
         <h1 className="text-3xl font-bold text-foreground mb-2">Dashboard</h1>
         <p className="text-muted-foreground">Real-time system metrics and monitoring</p>
       </div>
-
-      {error && (
-        <div className="bg-destructive/10 border border-destructive/30 rounded-lg p-4 flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 text-destructive flex-shrink-0 mt-0.5" />
-          <div>
-            <p className="font-semibold text-destructive">Connection Error</p>
-            <p className="text-sm text-muted-foreground mt-1">
-              Unable to connect to server. Make sure the API is running at {process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}
-            </p>
-          </div>
-        </div>
-      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <MetricCard
